@@ -33,7 +33,7 @@
       ],
       "id": "16555347-a2a0-44d0-ab16-236e0ee9a094",
       "name": "On form submission",
-      "webhookId": "00000000-0000-0000-0000-000000000000"
+      "webhookId": "1c12ebc6-69e4-466d-8160-61b79d4e3229"
     },
     {
       "parameters": {
@@ -85,7 +85,7 @@
           "value": "nwua9Gu5YrADL7ZDj",
           "mode": "list",
           "cachedResultName": "Google Maps Scraper (compass/crawler-google-places)",
-          "cachedResultUrl": ""
+          "cachedResultUrl": "https://console.apify.com/actors/nwua9Gu5YrADL7ZDj/input"
         },
         "customBody": "={\n  \"locationQuery\": \"{{ $json.district }}, {{ $json.city }}\",\n  \"searchStringsArray\": [\"{{ $json.searchTerm }}\"],\n  \"maxCrawledPlacesPerSearch\": {{ $json.count }},\n  \"language\": \"en\",\n  \"skipClosedPlaces\": true,\n  \"scrapePlaceDetailPage\": false,\n  \"scrapeContacts\": false\n}",
         "maxTotalChargeUsd": 0.5
@@ -100,7 +100,7 @@
       "name": "Run an Actor and get dataset",
       "credentials": {
         "apifyApi": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "DTlWXyreePmZ3ugB",
           "name": "Apify account"
         }
       }
@@ -151,7 +151,7 @@
       "name": "Google Gemini Chat Model",
       "credentials": {
         "googlePalmApi": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "eRSpBmcK6QskkRx2",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -184,7 +184,7 @@
       "name": "Search the web in Tavily",
       "credentials": {
         "tavilyApi": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "lAaJzKesxhmtOI1y",
           "name": "Tavily account"
         }
       }
@@ -210,7 +210,7 @@
           "value": "6B6XE5IxuFqzipZp",
           "mode": "list",
           "cachedResultName": "PetShop_Leads",
-          "cachedResultUrl": ""
+          "cachedResultUrl": "/projects/NqeWFvPLqP2FgXcn/datatables/6B6XE5IxuFqzipZp"
         },
         "filters": {
           "conditions": [
@@ -437,9 +437,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "0d5dd3df-c807-4496-9929-56699da1c948",
   "meta": {
-    "templateCredsSetupCompleted": false
+    "templateCredsSetupCompleted": true,
+    "instanceId": "045ed7686bf9e4f04d6aad5ff4c54f2ff17a9f4eb6e827f5db1e49477cccbc1d"
   },
   "nodeGroups": [],
+  "id": "lWjrtnfG1Gm4iHyA",
   "tags": []
 }
