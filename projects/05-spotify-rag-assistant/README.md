@@ -34,9 +34,9 @@ RAG (Retrieval-Augmented Generation) means: first find the right information, th
 | Chat model | Gemini 3.1 Flash Lite |
 
 ## Tests
-1. *What subscription plans does Spotify offer?* → Free, Individual, Duo, Family, Student (source: Wikipedia) ✅
-2. *How many podcasts and audiobooks?* → answered from both sources ✅
-3. *What is Spotify's support phone number?* (not in the sources) → "Sorry, I do not have this information in my sources." ✅ no hallucination
+1. *What subscription plans does Spotify offer?* → Free, Individual, Duo, Family, Student (source: Wikipedia)
+2. *How many podcasts and audiobooks?* → answered from both sources
+3. *What is Spotify's support phone number?* (not in the sources) → "Sorry, I do not have this information in my sources."
 
 ## What I learned
 - How a RAG pipeline works: load → chunk → embed → store → retrieve → answer
