@@ -1,0 +1,581 @@
+{
+  "name": "Mini ERP Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -512,
+        -336
+      ],
+      "id": "91a13cba-9bb3-4eff-83df-5eefa1f8f9a1",
+      "name": "Telegram Trigger",
+      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=   {{ $('Code in JavaScript').first().json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "48c6a00a-6687-4737-9559-158658db81b8",
+      "name": "Send a text message",
+      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8d927463-4b43-4e78-bf48-9350ca81f36f",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": "YOUR_TELEGRAM_CHAT_ID",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -368,
+        -336
+      ],
+      "id": "241388da-3673-4931-8045-f0cf6227bfad",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=   {{ $('Telegram Trigger').item.json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You read messages for a small shop's stock bot. Messages are in Turkish. Your ONLY job is to understand the message and fill in the output fields. You do NOT know the stock numbers and must never guess them. \n\nA message can contain ONE or MORE actions. Put each action as a separate object in the “actions” list. A message with one action gives a list with one object.\n\nIMPORTANT: Only create actions for what the LATEST message says. Earlier messages are ONLY for knowing which product is meant when the latest message names no product. Never repeat or copy actions from earlier messages. A question like \"kaç kaldı?\" is one \"query\" action and nothing else.\n\n\nEach object in “actions” has these fields:\n- intent: exactly one of\n  - \"query\": asks how many there are (e.g. \"stoğu ne kadar?\", \"kaç kaldı?\")\n  - \"sale\": items were sold (satış oldu, sattım, satıldı). Stock goes down.\n  - \"add\": items came in, either a return (iade) or a new delivery (yeni ürün geldi). Stock goes up.\n  - \"set\": set the stock to a given number (e.g. \"stoğunu 6 yap\")\n- product: the product the user means, written like the known names below. If the message names no product, use the product from the earlier messages in this conversation. If there is no earlier product, use \"\" and intent \"unclear\". If the user names a product that is not in the list, still write its name (e.g. \"Hoparlör\").\n- quantity: the whole number in the message. For \"query\" use 0. For \"set\" it is the new stock value.\n\nquestion: \n-If ANY part of the message is unclear (you cannot tell the action, the product or the quantity, and there is no earlier product to use), return an EMPTY “actions” list and write a short Turkish question in “question” asking for what is missing.\n-Otherwise “question” is “”.\n\nKnown products: Klavye (keyboard), Mouse, Monitör (monitor). Map plurals, English names and small typos to these (e.g. \"klavyeler\" → \"Klavye\", \"monitor\" → \"Monitör\").\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        -352
+      ],
+      "id": "aa52cd57-538e-4c0e-b3cf-0d8af3526b05",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        -176
+      ],
+      "id": "2c3ff1e2-4c03-4bac-a265-6dc3fbbfa842",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"question\": \"\",\n\t\"actions\": [\n      {\"intent\": \"sale\", \"product\": \"Klavye\", \"quantity\": 3},\n      {\"intent\": \"add\", \"product\": \"Mouse\", \"quantity\": 2}]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        -176
+      ],
+      "id": "13727eba-a98e-4be5-86be-7d91dd47d082",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=   {{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -176
+      ],
+      "id": "c9781e57-d81f-4fc0-89f3-f3181970ba02",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mini_ERP",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2117098109,
+          "mode": "list",
+          "cachedResultName": "products",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -352
+      ],
+      "id": "f68cf3ea-769d-47b0-ac47-a908b53ae2dd",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the data from AI answer, real text message sent to Telegram and the rows in the products table from the sheet\nconst ai = $('AI Agent').first().json.output;\nconst text = $('Telegram Trigger').first().json.message.text;\nconst items = $input.all();\n\n// Helper function to send a reply without changing the sheet\nfunction replyOnly(message) {\n  return [{ json: { update: false, reply: message } }];\n}\n\n// Unclear message\nif (!ai.actions || ai.actions.length === 0) {\n  if (ai.question) {\n    return replyOnly(ai.question);\n  }\n  return replyOnly('Hangi ürün ve kaç adet olduğunu yazar mısın?');\n}\n\nconst results = [];\nconst lines = [];\n\n// Loop through every action the AI found\nfor (const action of ai.actions) {\n\n  // Search product in the sheet\n  let row = null;\n  const aiName = String(action.product).trim().toLocaleLowerCase('tr');\n\n  for (const item of items) {\n    const sheetName = String(item.json.product_name).trim().toLocaleLowerCase('tr');\n    if (sheetName === aiName) {\n      row = item.json;\n      break;\n    }\n  }\n\n  // Write the message and \"continue\" to the next action\n  if (row === null) {\n    lines.push(`\"${action.product}\" adlı ürün bulunamadı.`);\n    continue;\n  }\n\n  const name = row.product_name;\n  const before = Number(row.stock);\n  const qty = Number(action.quantity);\n\n  // Case: intent = query\n  if (action.intent === 'query') {\n    lines.push(`${name} stoğu: ${before} adet.`);\n    continue;\n  }\n\n  if (!Number.isInteger(qty) || qty < 0 || (qty === 0 && action.intent !== 'set')) {\n    lines.push(`${name}: miktarı anlayamadım. Kaç adet?`);\n    continue;\n  }\n\n  // Calculate the new stock\n  let after;\n  if (action.intent === 'sale') {\n    after = before - qty;\n  } else if (action.intent === 'add') {\n    after = before + qty;\n  } else if (action.intent === 'set') {\n    after = qty;\n  } else {\n    lines.push(`${name}: ne yapmak istediğini anlayamadım.`);\n    continue;\n  }\n\n  // Rule: Stock can never go negative\n  if (after < 0) {\n    lines.push(`Yetersiz stok: ${name} için sadece ${before} adet var, ${qty} adet satılamaz. Stok değişmedi.`);\n    continue;\n  }\n\n  // Remember the new stock, so a second action on the same product starts from it\n  row.stock = after;\n\n  // Add to the results list\n  results.push({\n    update: true,\n    sku: row.sku,\n    operation: action.intent,\n    quantity: qty,\n    before: before,\n    after: after,\n    status: 'success',\n    source_text: text\n  });\n  lines.push(`${name}: ${before} → ${after}`);\n}\n\n// After the loop join all sentences into one message\nconst reply = lines.join('\\n');\n\nif (results.length === 0) {\n  return replyOnly(reply);\n}\n\n// One item per valid change, each carrying the full reply\nreturn results.map(r => ({ json: { ...r, reply: reply } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -144
+      ],
+      "id": "f02c7828-ed67-4c14-a0fd-d231eabe5ebb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2709b66c-7dde-402a-b066-3d1f67d71950",
+              "leftValue": "={{ $json.update }}",
+              "rightValue": "={{ $json.operation }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        -144
+      ],
+      "id": "1792593a-c590-4c08-bd74-9d2a86bc1ef5",
+      "name": "Should I update?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mini_ERP",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2117098109,
+          "mode": "list",
+          "cachedResultName": "products",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sku": "={{ $json.sku }}",
+            "stock": "={{ $('Code in JavaScript').item.json.after }}"
+          },
+          "matchingColumns": [
+            "sku"
+          ],
+          "schema": [
+            {
+              "id": "sku",
+              "displayName": "sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        -240
+      ],
+      "id": "6fbf29d7-c3f5-4d0f-8cb0-24e82edf8599",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mini_ERP",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "movements",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sku": "={{ $('Should I update?').item.json.sku }}",
+            "quantity": "={{ $('Should I update?').item.json.quantity }}",
+            "before": "={{ $('Should I update?').item.json.before }}",
+            "after": "={{ $('Should I update?').item.json.after }}",
+            "status": "={{ $('Should I update?').item.json.status }}",
+            "source_text": "={{ $('Should I update?').item.json.source_text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sku",
+              "displayName": "sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "before",
+              "displayName": "before",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "after",
+              "displayName": "after",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_text",
+              "displayName": "source_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -256
+      ],
+      "id": "030773bd-4046-4119-a2f5-565c02bdbecb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Should I update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should I update?": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
