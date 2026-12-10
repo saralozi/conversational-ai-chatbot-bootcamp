@@ -8,14 +8,13 @@ My work from the **Chatbot & Conversational AI Development Bootcamp** (Tech Ista
 
 | # | Project | What it shows |
 |---|---------|---------------|
-| 00 | [Hello n8n](projects/00-hello-n8n) | Self-hosting n8n with Docker (HW1) |
-| 01 | [Form → Sheets → routed emails](projects/01-sheets-form-email) | Forms, Google Sheets, Gmail, routing logic |
-| 02 | [Pet shop lead finder](projects/02-petshop-lead-finder) | Apify scraping + AI agent that finds verified contact emails |
-| 03 | [AI email assistant](projects/03-email-assistant) | Gmail triage + drafted replies, approved on Telegram (human-in-the-loop) |
-| 04 | [Mini ERP stock bot](projects/04-mini-erp-telegram-bot) | Natural-language stock updates on Telegram → Google Sheets (HW2) |
-| 05 | [Spotify Knowledge Assistant](projects/05-spotify-rag-assistant) | RAG chatbot with pgvector that refuses to hallucinate (HW3) |
-| 06 | [Customer discovery](projects/06-customer-discovery) | Find + web-verify independent local businesses (HW4) |
-| 07 | [Haze Brew Co. two-bot assistant](projects/07-haze-brew-co-two-bots) | Final project: staff & customer bots, tools, RAG, role-based access |
+| 01 | [Form to email routing](projects/01-sheets-form-email) | Saves form answers to Google Sheets and sends a different email for each case |
+| 02 | [Pet shop lead finder](projects/02-petshop-lead-finder) | Scrapes Google Maps and uses an AI agent to find real contact emails |
+| 03 | [AI email assistant](projects/03-email-assistant) | Drafts Gmail replies with AI and sends them only after approval on Telegram |
+| 04 | [Mini ERP stock bot](projects/04-mini-erp-telegram-bot) | Telegram bot that updates stock in Google Sheets from plain-language messages (HW2) |
+| 05 | [Spotify Knowledge Assistant](projects/05-spotify-rag-assistant) | RAG chatbot on pgvector that only answers from its sources (HW3) |
+| 06 | [Customer discovery](projects/06-customer-discovery) | Finds local businesses and checks each one on the web with an AI agent (HW4) |
+| 07 | [Haze Brew Co. two-bot assistant](projects/07-haze-brew-co-two-bots) | Final project: two Telegram bots for staff and customers, sharing one ERP and a RAG knowledge base |
 
 ## Lecture notes
 See [notes/](notes) for my notes on AI basics, prompt engineering, conversation design and RAG. Weeks 4–6 are coming soon.
