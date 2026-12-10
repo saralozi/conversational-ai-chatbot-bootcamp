@@ -1,0 +1,445 @@
+{
+  "name": "PetShop Lead Finder",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Pet Shop Search",
+        "formDescription": "In which area are you looking for pet shops?",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "city",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "district"
+            },
+            {
+              "fieldLabel": "searchTerm"
+            },
+            {
+              "fieldLabel": "count",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -640,
+        -352
+      ],
+      "id": "16555347-a2a0-44d0-ab16-236e0ee9a094",
+      "name": "On form submission",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07026487-867f-4444-8eb4-2f746d92827e",
+              "name": "=city",
+              "value": "={{ $json.city.trim().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "491988cf-a315-4f87-8edf-00084c19a434",
+              "name": "=district",
+              "value": "={{ $json.district.trim().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c29008ca-0c6c-476f-815b-8ed8ccf54ad6",
+              "name": "=searchTerm",
+              "value": "={{ $json.searchTerm.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9a1571c6-2a8f-4828-a1a0-cf5f9bb9e2bb",
+              "name": "=count",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        -352
+      ],
+      "id": "af44bf04-5188-4bdc-8a17-f10884319814",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "nwua9Gu5YrADL7ZDj",
+          "mode": "list",
+          "cachedResultName": "Google Maps Scraper (compass/crawler-google-places)",
+          "cachedResultUrl": ""
+        },
+        "customBody": "={\n  \"locationQuery\": \"{{ $json.district }}, {{ $json.city }}\",\n  \"searchStringsArray\": [\"{{ $json.searchTerm }}\"],\n  \"maxCrawledPlacesPerSearch\": {{ $json.count }},\n  \"language\": \"en\",\n  \"skipClosedPlaces\": true,\n  \"scrapePlaceDetailPage\": false,\n  \"scrapeContacts\": false\n}",
+        "maxTotalChargeUsd": 0.5
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        -352
+      ],
+      "id": "6bc04765-8a24-468e-bcd1-8597e04eb4f2",
+      "name": "Run an Actor and get dataset",
+      "credentials": {
+        "apifyApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns a list (or single value) into one clean text, without duplicates\nfunction join(list) {\n  if (!list) return \"\";\n  if (!Array.isArray(list)) list = [list];\n  return [...new Set(list.filter(x => x))].join(\", \");\n}\n\nreturn items.map(item => {\n  const shop = item.json;\n  return {\n    json: {\n      name: shop.title || \"\",\n      category: shop.categoryName || \"\",\n      rating: shop.totalScore || \"\",\n      reviews: shop.reviewsCount || 0,\n      phone: join([shop.phone, ...(shop.phones || [])]),\n      email: join([shop.email, ...(shop.emails || [])]),\n      website: shop.website || \"\",\n      address: shop.address || \"\",\n      maps_url: shop.url || \"\",\n      google_maps_id: shop.placeId || \"\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -288
+      ],
+      "id": "8a5c3753-9b50-44c3-af36-d4236240e9f7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Find the contact email for this business.\nName: {{ $json.name }}\nCategory: {{ $json.category }}\nWebsite: {{ $json.website }}\nAddress: {{ $json.address }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a research assistant who finds business contact emails. If the business has a website, read it first, especially the contact page. If not, search the web. Only return an email you actually found in a source. Never guess or invent one. If you find none, return an empty email."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        96,
+        -288
+      ],
+      "id": "a30da830-4965-4c22-b1f6-13d55f22cb28",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "e483ef3d-7995-46ab-a4eb-984e4ddd9d7e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "93922551-5d39-4ee1-96f1-ad53f9e898fd",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "0998ac82-f6e4-40f2-998c-c258ef281cca",
+      "name": "Search the web in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"email\": \"info@example.com\", \"source\": \"https://example.com/contact\" }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        -128
+      ],
+      "id": "319398f1-b8b9-401b-81e4-18583ed0470c",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6B6XE5IxuFqzipZp",
+          "mode": "list",
+          "cachedResultName": "PetShop_Leads",
+          "cachedResultUrl": ""
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "google_maps_id",
+              "keyValue": "={{ $('Code in JavaScript').item.json.google_maps_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Code in JavaScript').item.json.name }}",
+            "website": "={{ $('Code in JavaScript').item.json.website }}",
+            "address": "={{ $('Code in JavaScript').item.json.address }}",
+            "email": "={{ $json.output.email }}",
+            "maps_url": "={{ $('Code in JavaScript').item.json.maps_url }}",
+            "google_maps_id": "={{ $('Code in JavaScript').item.json.google_maps_id }}",
+            "phone": "={{ $('Code in JavaScript').item.json.phone }}",
+            "email_source": "={{ $json.output.source }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email_source",
+              "displayName": "email_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "maps_url",
+              "displayName": "maps_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "google_maps_id",
+              "displayName": "google_maps_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        -288
+      ],
+      "id": "863dcb08-55f4-42c4-8ffc-fc03eb624617",
+      "name": "Upsert row(s)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
