@@ -1,5 +1,5 @@
 # 01 · Form → Google Sheets → routed email alerts
-! [Workflow] (workflow.png)
+![Workflow](workflow.png)
 
 A lead form that saves every submission to Google Sheets, then sends a different email depending on the person's occupation.
 
