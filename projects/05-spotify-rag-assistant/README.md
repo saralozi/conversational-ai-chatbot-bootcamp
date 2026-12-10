@@ -38,8 +38,6 @@ RAG (Retrieval-Augmented Generation) means: first find the right information, th
 2. *How many podcasts and audiobooks?* → answered from both sources ✅
 3. *What is Spotify's support phone number?* (not in the sources) → "Sorry, I do not have this information in my sources." ✅ no hallucination
 
-PUT YOUR TEST PICTURE LINE HERE
-
 ## What I learned
 - How a RAG pipeline works: load → chunk → embed → store → retrieve → answer
 - Choosing chunk size, overlap and Top-K
