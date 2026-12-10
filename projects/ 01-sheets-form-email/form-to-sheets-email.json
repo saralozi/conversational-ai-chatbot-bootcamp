@@ -44,24 +44,24 @@
       ],
       "id": "dd761d2a-3203-4366-87c9-d2caadeb3085",
       "name": "On form submission",
-      "webhookId": "00000000-0000-0000-0000-000000000000"
+      "webhookId": "2ffdcaf3-544b-4d35-8319-95b6320befe9"
     },
     {
       "parameters": {
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "1wkbYWJiQ6XUlRH_tS40gsdIC_F-Xw3_KuhBxORp4S-Q",
           "mode": "list",
           "cachedResultName": "n8n Test Workflow",
-          "cachedResultUrl": ""
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wkbYWJiQ6XUlRH_tS40gsdIC_F-Xw3_KuhBxORp4S-Q/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": ""
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wkbYWJiQ6XUlRH_tS40gsdIC_F-Xw3_KuhBxORp4S-Q/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -131,7 +131,7 @@
       "name": "Append or update row in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "GYsgZvM7npDWoYpq",
           "name": "Google Sheets account"
         }
       }
@@ -140,7 +140,7 @@
       "parameters": {
         "conditions": {
           "options": {
-            "caseSensitive": true,
+            "caseSensitive": false,
             "leftValue": "",
             "typeValidation": "strict",
             "version": 4
@@ -158,7 +158,9 @@
           ],
           "combinator": "and"
         },
-        "options": {}
+        "options": {
+          "ignoreCase": true
+        }
       },
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.4,
@@ -232,7 +234,7 @@
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
+        "sendTo": "saralozi08@gmail.com",
         "subject": "Lead",
         "message": "Engineer Lead",
         "options": {}
@@ -245,17 +247,17 @@
       ],
       "id": "f48a5838-a5f4-4faf-868a-5dfae53f18c7",
       "name": "Send a message",
-      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "webhookId": "d33b2761-4789-4165-b27c-31f02e7d3791",
       "credentials": {
         "gmailOAuth2": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "hpeV2kom3VFGUxl6",
           "name": "Gmail account"
         }
       }
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
+        "sendTo": "saralozi08@gmail.com",
         "subject": "Lead",
         "message": "Doctor Lead",
         "options": {}
@@ -268,10 +270,10 @@
       ],
       "id": "7164517e-2881-4257-914e-92b5d9856e42",
       "name": "Send a message1",
-      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "webhookId": "d33b2761-4789-4165-b27c-31f02e7d3791",
       "credentials": {
         "gmailOAuth2": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "hpeV2kom3VFGUxl6",
           "name": "Gmail account"
         }
       }
@@ -289,7 +291,7 @@
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
+        "sendTo": "saralozi08@gmail.com",
         "subject": "Lead",
         "message": "You have a new lead message",
         "options": {}
@@ -302,10 +304,10 @@
       ],
       "id": "ea119270-0e98-4090-9aa3-484b5ad295ae",
       "name": "Send a message2",
-      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "webhookId": "d3fca178-3ccb-462d-92b4-2081955062ec",
       "credentials": {
         "gmailOAuth2": {
-          "id": "YOUR_CREDENTIAL_ID",
+          "id": "hpeV2kom3VFGUxl6",
           "name": "Gmail account"
         }
       }
@@ -403,9 +405,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "44f53d8a-3a6f-4aab-a657-d75b34fee51f",
   "meta": {
-    "templateCredsSetupCompleted": false
+    "templateCredsSetupCompleted": true,
+    "instanceId": "045ed7686bf9e4f04d6aad5ff4c54f2ff17a9f4eb6e827f5db1e49477cccbc1d"
   },
   "nodeGroups": [],
+  "id": "Sg3gr0aUnVMuluGX",
   "tags": []
 }
